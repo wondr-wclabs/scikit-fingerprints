@@ -13,6 +13,7 @@ from rdkit.Chem import GetMolFrags, Mol
 from skfp.fingerprints._new_mordred.descriptors import (
     abc_index,
     acid_base,
+    rdkit_descriptors,
     wiener_index,
     zagreb_index,
 )
@@ -47,6 +48,7 @@ def compute(mol: Mol, use_3D: bool) -> np.ndarray:
     n_frags = len(GetMolFrags(mol))  # noqa: F841
 
     mol_regular = preprocess_mol(mol)
+    mol_with_hydrogens = preprocess_mol(mol, explicit_hydrogens=True)
     distance_matrix_regular = DistanceMatrix(mol_regular)
     adjacency_matrix_regular = AdjacencyMatrix(mol_regular)
 
@@ -56,6 +58,11 @@ def compute(mol: Mol, use_3D: bool) -> np.ndarray:
         wiener_index.calc(mol_regular, distance_matrix_regular),
         zagreb_index.calc(mol_regular, adjacency_matrix_regular),
         acid_base.calc(mol_regular),
+        rdkit_descriptors.calc_2d(
+            mol_regular,
+            mol_with_hydrogens,
+            distance_matrix_regular,
+        ),
     ]
 
     for values, feature_names in descriptors_2d:
@@ -63,7 +70,9 @@ def compute(mol: Mol, use_3D: bool) -> np.ndarray:
 
     # 3D descriptors
     if use_3D:
-        descriptors_3d: list = []
+        descriptors_3d: list = [
+            rdkit_descriptors.calc_3d(mol_with_hydrogens),
+        ]
 
         for values, feature_names in descriptors_3d:
             result[[idx_map[n] for n in feature_names]] = values
