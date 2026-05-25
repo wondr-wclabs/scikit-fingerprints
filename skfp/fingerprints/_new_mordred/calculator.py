@@ -61,7 +61,7 @@ def compute(mol: Mol, use_3D: bool) -> np.ndarray:
         wiener_index.calc(mol_regular, distance_matrix_regular),
         zagreb_index.calc(mol_regular, adjacency_matrix_regular),
         acid_base.calc(mol_regular),
-        rdkit_descriptors.calc_2d(
+        rdkit_descriptors.calc_rdkit_2d(
             mol_regular,
             distance_matrix_regular,
         ),
@@ -78,7 +78,7 @@ def compute(mol: Mol, use_3D: bool) -> np.ndarray:
     if use_3D:
         mol_with_hydrogens = preprocess_mol(mol, explicit_hydrogens=True)
         descriptors_3d: list = [
-            rdkit_descriptors.calc_3d(mol_with_hydrogens),
+            rdkit_descriptors.calc_rdkit_3d(mol_with_hydrogens),
         ]
 
         for values, feature_names in descriptors_3d:
